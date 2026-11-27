@@ -16,12 +16,9 @@ import config
 def 읽기(경로):
     """CSV 파일을 읽어 사전 목록으로 돌려준다."""
     행들 = []
-    try:
-        with open(경로, encoding="utf-8") as f:
-            for 행 in csv.DictReader(f):
-                행들.append(행)
-    except:
-        return []
+    with open(경로, encoding="utf-8") as f:
+        for 행 in csv.DictReader(f):
+            행들.append(행)
     return 행들
 
 
@@ -29,9 +26,20 @@ def 정제(행들, 설정):
     """쓸 수 없는 행을 걸러 내고 (날짜, 분류, 수치) 목록으로 바꾼다."""
     남김 = []
     버림 = {"수치가 비어 있음": 0, "숫자가 아님": 0, "범위 밖": 0}
+    과목_별칭 = {
+        "영 어": "영어",
+        "English": "영어",
+        "수 학": "수학",
+        "Math": "수학",
+        "물 리": "물리",
+        "Programming": "프로그래밍",
+    }
 
     for 행 in 행들:
         분류 = 행[설정["분류열"]]
+        if 설정["이름"] == "공부시간":
+            분류 = 분류.strip()
+            분류 = 과목_별칭.get(분류, 분류)
         원값 = 행[설정["수치열"]]
 
         if 원값 is None or 원값.strip() == "":
@@ -44,7 +52,7 @@ def 정제(행들, 설정):
             버림["숫자가 아님"] += 1
             continue
 
-        if 값 < 0 or 값 >= 설정["최댓값"]:
+        if 값 < 0 or 값 > 설정["최댓값"]:
             버림["범위 밖"] += 1
             continue
 
