@@ -14,6 +14,7 @@
 
 ```bash
 python main.py
+python -m pytest -v
 ```
 
 분석할 데이터는 `config.py`의 `사용할_도메인`에서 선택합니다. 현재 선택된 데이터는 `공부시간`입니다.
